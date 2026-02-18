@@ -1,0 +1,280 @@
+import React, { useState } from 'react';
+import { Search, CheckCircle, XCircle, Info, BookOpen, AlertTriangle, Zap, MessageSquare, Trophy, HelpCircle, Link, Database } from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('teoria');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Corpus masivo con tipología de errores expandida
+  const corpus = [
+    { verbo: "Abstenerse", prep: "de", frase: "Se abstuvo de votar.", errOmision: "*Se abstuvo votar.", errConfusion: "*Se abstuvo a votar.", errEstructura: "¿Qué se abstuvo? (De qué...)" },
+    { verbo: "Abusar", prep: "de", frase: "Abusa de su poder.", errOmision: "*Abusa su poder.", errConfusion: "*Abusa con su poder.", errEstructura: "¿Qué abusa? (De qué...)" },
+    { verbo: "Acceder", prep: "a", frase: "Accedió al sistema.", errOmision: "*Accedió el sistema.", errConfusion: "*Accedió en el sistema.", errEstructura: "El sitio que accedió. (Al que...)" },
+    { verbo: "Acordarse", prep: "de", frase: "Me acuerdo de ti.", errOmision: "*Me acuerdo ti.", errConfusion: "*Me acuerdo en ti.", errEstructura: "La cita que me acuerdo. (De la que...)" },
+    { verbo: "Acostumbrarse", prep: "a", frase: "Se acostumbró al frío.", errOmision: "*Se acostumbró el frío.", errConfusion: "*Se acostumbró con el frío.", errEstructura: "¿Qué te acostumbraste? (A qué...)" },
+    { verbo: "Adueñarse", prep: "de", frase: "Se adueñó de la finca.", errOmision: "*Se adueñó la finca.", errConfusion: "*Se adueñó con la finca.", errEstructura: "Lo que se adueñó. (De lo que...)" },
+    { verbo: "Advertir", prep: "de", frase: "Advirtió del peligro.", errOmision: "*Advirtió el peligro.", errConfusion: "*Advirtió con el peligro.", errEstructura: "¿Qué advirtió? (De qué...)" },
+    { verbo: "Alternar", prep: "con", frase: "Alterna con intelectuales.", errOmision: "*Alterna intelectuales.", errConfusion: "*Alterna a intelectuales.", errEstructura: "La gente que alterna. (Con la que...)" },
+    { verbo: "Aludir", prep: "a", frase: "Aludió a ese problema.", errOmision: "*Aludió ese problema.", errConfusion: "*Aludió de ese problema.", errEstructura: "¿Qué aludió? (A qué...)" },
+    { verbo: "Apiadarse", prep: "de", frase: "Se apiadó de ellos.", errOmision: "*Se apiadó ellos.", errConfusion: "*Se apiadó por ellos.", errEstructura: "Los que se apiadó. (De los que...)" },
+    { verbo: "Arrepentirse", prep: "de", frase: "Se arrepintió de mentir.", errOmision: "*Se arrepintió mentir.", errConfusion: "*Se arrepintió por mentir.", errEstructura: "Lo que se arrepintió. (De lo que...)" },
+    { verbo: "Arremeter", prep: "contra", frase: "Arremetió contra el juez.", errOmision: "*Arremetió el juez.", errConfusion: "*Arremetió al juez.", errEstructura: "¿Quién arremetió? (Contra quién...)" },
+    { verbo: "Aspirar", prep: "a", frase: "Aspira a la victoria.", errOmision: "*Aspira la victoria.", errConfusion: "*Aspira por la victoria.", errEstructura: "La meta que aspira. (A la que...)" },
+    { verbo: "Asombrarse", prep: "de", frase: "Se asombra de todo.", errOmision: "*Se asombra todo.", errConfusion: "*Se asombra por todo.", errEstructura: "¿Qué se asombra? (De qué...)" },
+    { verbo: "Atreverse", prep: "a", frase: "Se atreve a saltar.", errOmision: "*Se atreve saltar.", errConfusion: "*Se atreve de saltar.", errEstructura: "Lo que se atreve. (A lo que...)" },
+    { verbo: "Basarse", prep: "en", frase: "Se basa en pruebas.", errOmision: "*Se basa pruebas.", errConfusion: "*Se basa de pruebas.", errEstructura: "Lo que se basa. (En lo que...)" },
+    { verbo: "Beneficiarse", prep: "de", frase: "Se beneficia del caos.", errOmision: "*Se beneficia el caos.", errConfusion: "*Se beneficia con el caos.", errEstructura: "El plan que se beneficia. (Del que...)" },
+    { verbo: "Brindar", prep: "por", frase: "Brindó por su éxito.", errOmision: "*Brindó su éxito.", errConfusion: "*Brindó de su éxito.", errEstructura: "¿Qué brindas? (Por qué...)" },
+    { verbo: "Burlarse", prep: "de", frase: "Se burló de su ropa.", errOmision: "*Se burló su ropa.", errConfusion: "*Se burló con su ropa.", errEstructura: "Lo que se burló. (De lo que...)" },
+    { verbo: "Carecer", prep: "de", frase: "Carece de lógica.", errOmision: "*Carece la lógica.", errConfusion: "*Carece en lógica.", errEstructura: "La ayuda que carece. (De la que...)" },
+    { verbo: "Casarse", prep: "con", frase: "Se casó con María.", errOmision: "*Se casó María.", errConfusion: "*Se casó a María.", errEstructura: "¿Quién se casó? (Con quién...)" },
+    { verbo: "Coincidir", prep: "con / en", frase: "Coincido con tu plan.", errOmision: "*Coincido tu plan.", errConfusion: "*Coincido a tu plan.", errEstructura: "La idea que coincido. (Con la que...)" },
+    { verbo: "Comprometerse", prep: "con", frase: "Se comprometió con ella.", errOmision: "*Se comprometió ella.", errConfusion: "*Se comprometió a ella.", errEstructura: "La causa que se comprometió. (Con la que...)" },
+    { verbo: "Confiar", prep: "en", frase: "Confío en mi equipo.", errOmision: "*Confío mi equipo.", errConfusion: "*Confío a mi equipo.", errEstructura: "La persona que confío. (En la que...)" },
+    { verbo: "Conformarse", prep: "con", frase: "Se conforma con poco.", errOmision: "*Se conforma poco.", errConfusion: "*Se conforma de poco.", errEstructura: "¿Qué te conformas? (Con qué...)" },
+    { verbo: "Constar", prep: "de", frase: "Consta de tres partes.", errOmision: "*Consta tres partes.", errConfusion: "*Consta en tres partes.", errEstructura: "Lo que consta. (De lo que...)" },
+    { verbo: "Contar", prep: "con", frase: "Cuento con tu ayuda.", errOmision: "*Cuento tu ayuda.", errConfusion: "*Cuento en tu ayuda.", errEstructura: "¿Qué cuentas? (Con qué...)" },
+    { verbo: "Convencer", prep: "de", frase: "Le convenció de ir.", errOmision: "*Le convenció ir.", errConfusion: "*Le convenció a ir.", errEstructura: "De lo que le convenció." },
+    { verbo: "Creer", prep: "en", frase: "Creo en la justicia.", errOmision: "*Creo la justicia.", errConfusion: "*Creo de la justicia.", errEstructura: "Lo que crees. (En lo que...)" },
+    { verbo: "Dedicarse", prep: "a", frase: "Se dedica a cantar.", errOmision: "*Se dedica cantar.", errConfusion: "*Se dedica en cantar.", errEstructura: "Lo que te dedicas. (A lo que...)" },
+    { verbo: "Depender", prep: "de", frase: "Depende de la suerte.", errOmision: "*Depende la suerte.", errConfusion: "*Depende en la suerte.", errEstructura: "Lo que depende. (De lo que...)" },
+    { verbo: "Desconfiar", prep: "de", frase: "Desconfía de todos.", errOmision: "*Desconfía todos.", errConfusion: "*Desconfía en todos.", errEstructura: "La gente que desconfío. (De la que...)" },
+    { verbo: "Desistir", prep: "de", frase: "Desistió de su idea.", errOmision: "*Desistió su idea.", errConfusion: "*Desistió por su idea.", errEstructura: "¿Qué desistió? (De qué...)" },
+    { verbo: "Desvivirse", prep: "por", frase: "Se desvive por sus hijos.", errOmision: "*Se desvive sus hijos.", errConfusion: "*Se desvive a sus hijos.", errEstructura: "Por los que se desvive." },
+    { verbo: "Discrepar", prep: "de / con", frase: "Discrepo de tu idea.", errOmision: "*Discrepo tu idea.", errConfusion: "*Discrepo a tu idea.", errEstructura: "La tesis que discrepo. (De la que...)" },
+    { verbo: "Empeñarse", prep: "en", frase: "Se empeñó en ganar.", errOmision: "*Se empeñó ganar.", errConfusion: "*Se empeñó a ganar.", errEstructura: "Lo que te empeñas. (En lo que...)" },
+    { verbo: "Enamorarse", prep: "de", frase: "Se enamoró de él.", errOmision: "*Se enamoró él.", errConfusion: "*Se enamoró con él.", errEstructura: "¿Quién se enamoró? (De quién...)" },
+    { verbo: "Enterarse", prep: "de", frase: "Se enteró de la boda.", errOmision: "*Se enteró la boda.", errConfusion: "*Se enteró por la boda.", errEstructura: "Lo que se enteró. (De lo que...)" },
+    { verbo: "Esforzarse", prep: "en / por", frase: "Se esfuerza en mejorar.", errOmision: "*Se esfuerza mejorar.", errConfusion: "*Se esfuerza a mejorar.", errEstructura: "¿Qué se esfuerza? (En/Por qué...)" },
+    { verbo: "Especializarse", prep: "en", frase: "Se especializa en derecho.", errOmision: "*Se especializa derecho.", errConfusion: "*Se especializa de derecho.", errEstructura: "El área que se especializa. (En la que...)" },
+    { verbo: "Fiarse", prep: "de", frase: "No se fía de nadie.", errOmision: "*No se fía nadie.", errConfusion: "*No se fía en nadie.", errEstructura: "¿Quién te fías? (De quién...)" },
+    { verbo: "Fijarse", prep: "en", frase: "Fíjate en ese coche.", errOmision: "*Fíjate ese coche.", errConfusion: "*Fíjate de ese coche.", errEstructura: "En lo que te fijas." },
+    { verbo: "Hablar", prep: "de / con / sobre", frase: "Hablamos del viaje.", errOmision: "*Hablamos el viaje.", errConfusion: "*Hablamos a política.", errEstructura: "El tema que hablamos. (Del que...)" },
+    { verbo: "Incidir", prep: "en", frase: "Incide en los detalles.", errOmision: "*Incide los detalles.", errConfusion: "*Incide de los detalles.", errEstructura: "¿Qué incide? (En qué...)" },
+    { verbo: "Influir", prep: "en", frase: "Influyó en su voto.", errOmision: "*Influyó su voto.", errConfusion: "*Influyó de su voto.", errEstructura: "Lo que influyó. (En lo que...)" },
+    { verbo: "Informar", prep: "de", frase: "Informó del suceso.", errOmision: "*Informó el suceso.", errConfusion: "*Informó sobre el suceso.", errEstructura: "¿Qué informó? (De qué...)" },
+    { verbo: "Ingresar", prep: "en", frase: "Ingresó en el club.", errOmision: "*Ingresó el club.", errConfusion: "*Ingresó al club.", errEstructura: "El club que ingresó. (En el que...)" },
+    { verbo: "Insistir", prep: "en", frase: "Insisto en ir.", errOmision: "*Insisto ir.", errConfusion: "*Insisto a ir.", errEstructura: "Lo que insistes. (En lo que...)" },
+    { verbo: "Interesarse", prep: "por / en", frase: "Se interesa por ti.", errOmision: "*Se interesa ti.", errConfusion: "*Se interesa a ti.", errEstructura: "La beca que se interesó. (Por la que...)" },
+    { verbo: "Invertir", prep: "en", frase: "Invirtió en oro.", errOmision: "*Invirtió oro.", errConfusion: "*Invirtió de oro.", errEstructura: "En lo que invirtió." },
+    { verbo: "Jactarse", prep: "de", frase: "Se jacta de su dinero.", errOmision: "*Se jacta su dinero.", errConfusion: "*Se jacta con su dinero.", errEstructura: "De lo que se jacta." },
+    { verbo: "Jugar", prep: "a", frase: "Juega al fútbol.", errOmision: "*Juega el fútbol.", errConfusion: "*Juega con el fútbol.", errEstructura: "¿Qué juegas? (A qué...)" },
+    { verbo: "Obstinarse", prep: "en", frase: "Se obstinó en salir.", errOmision: "*Se obstinó salir.", errConfusion: "*Se obstinó con salir.", errEstructura: "En lo que se obstinó." },
+    { verbo: "Ocuparse", prep: "de", frase: "Se ocupa de la cena.", errOmision: "*Se ocupa la cena.", errConfusion: "*Se ocupa en la cena.", errEstructura: "¿Qué te ocupas? (De qué...)" },
+    { verbo: "Oler", prep: "a", frase: "Huele a jazmín.", errOmision: "*Huele jazmín.", errConfusion: "*Huele de jazmín.", errEstructura: "¿Qué huele? (A qué...)" },
+    { verbo: "Olvidarse", prep: "de", frase: "Se olvidó de todo.", errOmision: "*Se olvidó todo.", errConfusion: "*Se olvidó en todo.", errEstructura: "La fecha que se olvidó. (De la que...)" },
+    { verbo: "Optar", prep: "a / por", frase: "Optó por el taxi.", errOmision: "*Optó el taxi.", errConfusion: "*Optó de el taxi.", errEstructura: "El premio que opta. (Al que...)" },
+    { verbo: "Parecerse", prep: "a", frase: "Se parece a su padre.", errOmision: "*Se parece su padre.", errConfusion: "*Se parece con su padre.", errEstructura: "¿Quién se parece? (A quién...)" },
+    { verbo: "Pensar", prep: "en", frase: "Pienso en ti.", errOmision: "*Pienso ti.", errConfusion: "*Pienso a ti.", errEstructura: "Lo que piensas. (En lo que...)" },
+    { verbo: "Preocuparse", prep: "por / de", frase: "Se preocupa por ti.", errOmision: "*Se preocupa ti.", errConfusion: "*Se preocupa a ti.", errEstructura: "¿Qué te preocupas? (Por qué...)" },
+    { verbo: "Quejarse", prep: "de", frase: "Se queja de la comida.", errOmision: "*Se queja la comida.", errConfusion: "*Se queja por la comida.", errEstructura: "¿Qué se queja? (De qué...)" },
+    { verbo: "Rebelarse", prep: "contra", frase: "Se rebeló contra la ley.", errOmision: "*Se rebeló la ley.", errConfusion: "*Se rebeló a la ley.", errEstructura: "La ley que se rebeló. (Contra la que...)" },
+    { verbo: "Referirse", prep: "a", frase: "Se refiere a ese libro.", errOmision: "*Se refiere ese libro.", errConfusion: "*Se refiere de ese libro.", errEstructura: "¿Qué te refieres? (A qué...)" },
+    { verbo: "Resignarse", prep: "a", frase: "Se resignó a perder.", errOmision: "*Se resignó perder.", errConfusion: "*Se resignó de perder.", errEstructura: "A lo que se resignó." },
+    { verbo: "Soñar", prep: "con", frase: "Sueño con el mar.", errOmision: "*Sueño el mar.", errConfusion: "*Sueño de el mar.", errEstructura: "Lo que soñé. (Con lo que...)" },
+    { verbo: "Sospechar", prep: "de", frase: "Sospecha de él.", errOmision: "*Sospecha él.", errConfusion: "*Sospecha a él.", errEstructura: "¿Quién sospechas? (De quién...)" },
+    { verbo: "Tardar", prep: "en", frase: "Tardó en llegar.", errOmision: "*Tardó llegar.", errConfusion: "*Tardó a llegar.", errEstructura: "Lo que tardó. (En lo que...)" },
+    { verbo: "Tender", prep: "a", frase: "Tiende a exagerar.", errOmision: "*Tiende exagerar.", errConfusion: "*Tiende de exagerar.", errEstructura: "¿Qué tiende? (A qué...)" },
+    { verbo: "Tratarse", prep: "de", frase: "Se trata de un error.", errOmision: "*Se trata un error.", errConfusion: "*Se trata sobre un error.", errEstructura: "¿Qué se trata? (De qué...)" },
+    { verbo: "Valerse", prep: "de", frase: "Se vale de trucos.", errOmision: "*Se vale trucos.", errConfusion: "*Se vale con trucos.", errEstructura: "De lo que se vale." }
+  ];
+
+  const filteredCorpus = corpus.sort((a,b) => a.verbo.localeCompare(b.verbo)).filter(item => 
+    item.verbo.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    item.prep.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <header className="mb-10 text-center">
+          <h1 className="text-4xl font-extrabold text-indigo-700 mb-2 tracking-tight flex items-center justify-center">
+            <Database className="mr-3 w-8 h-8" /> Clínica y Diccionario del CRV
+          </h1>
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+            El Complemento de Régimen no es opcional ni arbitrario: es la estructura rígida que el verbo exige.
+          </p>
+        </header>
+
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap justify-center gap-2 mb-8">
+          <button 
+            onClick={() => setActiveTab('teoria')}
+            className={`px-6 py-2 rounded-full font-semibold transition-all ${activeTab === 'teoria' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 hover:bg-slate-100 shadow-sm border border-slate-200'}`}
+          >
+            <BookOpen className="inline-block w-4 h-4 mr-2 mb-1" />
+            Riesgos Sintácticos
+          </button>
+          <button 
+            onClick={() => setActiveTab('corpus')}
+            className={`px-6 py-2 rounded-full font-semibold transition-all ${activeTab === 'corpus' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 hover:bg-slate-100 shadow-sm border border-slate-200'}`}
+          >
+            <Zap className="inline-block w-4 h-4 mr-2 mb-1" />
+            Corpus (70+ verbos)
+          </button>
+          <button 
+            onClick={() => setActiveTab('laboratorio')}
+            className={`px-6 py-2 rounded-full font-semibold transition-all ${activeTab === 'laboratorio' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 hover:bg-slate-100 shadow-sm border border-slate-200'}`}
+          >
+            <AlertTriangle className="inline-block w-4 h-4 mr-2 mb-1" />
+            Laboratorio de Fallos
+          </button>
+        </div>
+
+        {/* TEORIA */}
+        {activeTab === 'teoria' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+              <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+                <Info className="text-indigo-500 mr-2" />
+                La importancia del "Peaje" Preposicional
+              </h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="bg-red-50 p-5 rounded-xl border-t-4 border-red-400">
+                  <div className="flex items-center mb-3">
+                    <XCircle className="text-red-500 mr-2 w-5 h-5" />
+                    <h3 className="font-bold text-red-800">1. Omisión</h3>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">
+                    "Olvido la preposición y trato al CRV como un objeto directo". <br/>
+                    <span className="font-mono text-red-500 font-bold">❌ Se arrepintió su pecado.</span>
+                  </p>
+                </div>
+                <div className="bg-amber-50 p-5 rounded-xl border-t-4 border-amber-400">
+                  <div className="flex items-center mb-3">
+                    <AlertTriangle className="text-amber-500 mr-2 w-5 h-5" />
+                    <h3 className="font-bold text-amber-800">2. Confusión</h3>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">
+                    "Uso la preposición que no corresponde al régimen del verbo".<br/>
+                    <span className="font-mono text-amber-600 font-bold">❌ Sueño de el mar.</span>
+                  </p>
+                </div>
+                <div className="bg-indigo-50 p-5 rounded-xl border-t-4 border-indigo-400">
+                  <div className="flex items-center mb-3">
+                    <Link className="text-indigo-500 mr-2 w-5 h-5" />
+                    <h3 className="font-bold text-indigo-800">3. El Salto Estructural</h3>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">
+                    "En preguntas o relativos, la preposición desaparece de su lugar".<br/>
+                    <span className="font-mono text-indigo-600 font-bold">❌ El ideal que aspiro.</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 p-6 bg-slate-900 text-slate-100 rounded-2xl">
+                <h3 className="text-lg font-bold mb-4 flex items-center text-indigo-300">
+                  <HelpCircle className="mr-2" /> 
+                  El Error Silencioso: ¿De qué o qué?
+                </h3>
+                <p className="text-sm mb-4">
+                  Muchos hablantes eliminan la preposición al preguntar, lo que indica que no han reconocido el régimen.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="p-4 bg-slate-800 rounded-lg border border-slate-700">
+                    <p className="text-slate-400 mb-2 font-bold uppercase tracking-wider">Interrogación:</p>
+                    <p className="text-red-400 mb-1">¿Qué sospechas? ❌ (Salvo si es CD de 'algo')</p>
+                    <p className="text-green-400 font-bold">¿DE qué sospechas? ✓ (Si es sospecha sobre algo/alguien)</p>
+                  </div>
+                  <div className="p-4 bg-slate-800 rounded-lg border border-slate-700">
+                    <p className="text-slate-400 mb-2 font-bold uppercase tracking-wider">Relativa:</p>
+                    <p className="text-red-400 mb-1">La ayuda que cuento. ❌</p>
+                    <p className="text-green-400 font-bold">La ayuda CON LA QUE cuento. ✓</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* CORPUS */}
+        {activeTab === 'corpus' && (
+          <div className="animate-in fade-in duration-500">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-4 items-center sticky top-4 z-10">
+              <div className="relative flex-1 w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input 
+                  type="text" 
+                  placeholder="Busca entre más de 70 verbos (ej: 'arrepentirse', 'depender', 'en')..."
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all shadow-inner"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <div className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-bold whitespace-nowrap">
+                {filteredCorpus.length} Verbos
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {filteredCorpus.map((item, idx) => (
+                <div key={idx} className="bg-white p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all group cursor-default">
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="text-lg font-bold text-slate-800 group-hover:text-indigo-700 transition-colors">{item.verbo}</h3>
+                    <div className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-black uppercase border border-indigo-100">
+                      {item.prep}
+                    </div>
+                  </div>
+                  <p className="text-slate-500 text-xs italic line-clamp-2">"{item.frase}"</p>
+                </div>
+              ))}
+            </div>
+            {filteredCorpus.length === 0 && (
+              <div className="text-center py-20 text-slate-400 italic">
+                No se han encontrado resultados para tu búsqueda.
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* LABORATORIO */}
+        {activeTab === 'laboratorio' && (
+          <div className="animate-in fade-in duration-500">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div className="p-6 bg-slate-50 border-b border-slate-200">
+                <h3 className="text-lg font-bold text-slate-800 flex items-center">
+                  <AlertTriangle className="text-amber-500 mr-2" /> Analizador de Agramaticalidad por Verbo
+                </h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-100/50 border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500 font-black">
+                      <th className="p-4">Verbo</th>
+                      <th className="p-4 text-indigo-800">Correcto ✓</th>
+                      <th className="p-4 text-red-500">Omisión (*)</th>
+                      <th className="p-4 text-amber-600">Confusión (*)</th>
+                      <th className="p-4 text-slate-700">Estructura (*)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-[12px]">
+                    {corpus.filter(v => ["Abstenerse", "Acceder", "Aspirar", "Confiar", "Depender", "Hablar", "Jugar", "Obstinarse", "Resignarse", "Soñar"].includes(v.verbo)).map((item, idx) => (
+                      <tr key={idx} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                        <td className="p-4 font-black text-slate-800">{item.verbo}</td>
+                        <td className="p-4 text-green-700 font-bold">{item.frase}</td>
+                        <td className="p-4 text-red-400 italic font-mono">{item.errOmision}</td>
+                        <td className="p-4 text-amber-500 italic font-mono">{item.errConfusion}</td>
+                        <td className="p-4 text-slate-400 font-mono text-[10px]">{item.errEstructura}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="p-6 bg-indigo-900 text-indigo-100 text-center text-xs italic">
+                "Si la preposición es parte del verbo, quitarla es como quitarle una letra: la palabra se rompe."
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Footer */}
+        <footer className="mt-12 mb-8 text-center text-slate-400 text-[11px] uppercase tracking-[0.3em] font-bold">
+          Corpus Lingüístico de Régimen Preposicional • 2024
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default App;
